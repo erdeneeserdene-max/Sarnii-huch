@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Сарны хүч мэргэ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: hushed, intimate, a late-night ritual — calm and kind, never pushy.
+   IDEA: a moonlit reading table — the page behaves like a deck laid out under the moon.
+   PICTURE: a large pearl moon rising behind three fanned cards; later the real 36-card deck.
+   COLOUR and TYPE: deep plum night, pearl moonlight, one rose accent; Cormorant Garamond + Manrope.
+   LAYOUT: hero poster, then one calm column of four steps: question, cards, QR payment, reading. */
+:root{color-scheme:dark;--bg:#130e1b;--sf:#1e1729;--sf2:#2a2138;--ink:#efe9f5;--mut:#aa9fbd;--moon:#ebe3cf;--rose:#e9a4b9;--line:#3a3049}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;line-height:1.05;text-wrap:balance;margin:0}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1000px;margin:0 auto}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px;align-items:center;max-width:1100px;margin:0 auto}
+.hero h1{font-size:clamp(40px,7vw,68px);color:var(--moon)}
+.hero p{color:var(--mut);max-width:30em;margin:16px 0 24px}
+.price{display:inline-flex;align-items:baseline;gap:8px;font-size:15px;color:var(--mut)}
+.price b{font:700 28px "Cormorant Garamond",serif;color:var(--rose);white-space:nowrap}
+.scene svg{width:100%;height:auto;display:block}
+.btn{appearance:none;border:0;border-radius:999px;padding:14px 26px;min-height:48px;font:700 16px Manrope,sans-serif;background:var(--moon);color:#1a1322;cursor:pointer;transition:transform .2s,opacity .2s}
+.btn:hover{transform:translateY(-1px)}.btn:disabled{opacity:.35;cursor:not-allowed;transform:none}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn:focus-visible,textarea:focus-visible,.card:focus-visible{outline:2px solid var(--rose);outline-offset:3px}
+.steps{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--mut);margin-bottom:28px;padding:0;list-style:none}
+.steps li.on{color:var(--moon);font-weight:700}.steps li.done{color:var(--rose)}
+.panel{background:var(--sf);border:1px solid var(--line);border-radius:20px;padding:clamp(20px,4vw,36px)}
+.panel h2{font-size:clamp(30px,4.5vw,40px);color:var(--moon);margin-bottom:8px}
+.panel .sub{color:var(--mut);margin:0 0 20px}
+textarea{width:100%;min-height:120px;resize:vertical;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:14px;font:16px/1.5 Manrope,sans-serif}
+.hint{font-size:13px;color:var(--mut);margin:8px 0 20px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}
+.chips button{background:var(--sf2);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:8px 14px;min-height:40px;font:14px Manrope,sans-serif;cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.deck{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:8px;margin:8px 0 24px}
+.card{aspect-ratio:2/3;border-radius:8px;border:1px solid #5a4a6e;cursor:pointer;padding:0;background:
+ radial-gradient(circle at 50% 42%,var(--moon) 0 13%,transparent 14%),
+ radial-gradient(circle at 58% 38%,#2b2140 0 13%,transparent 14%),
+ repeating-linear-gradient(45deg,#2a2038 0 6px,#241b31 6px 12px);transition:transform .25s,box-shadow .25s}
+.card:hover{transform:translateY(-3px)}
+.card.sel{transform:translateY(-8px);border-color:var(--rose);box-shadow:0 8px 20px -6px var(--rose)}
+.card.sel::after{content:attr(data-n);display:block;font:700 13px Manrope;color:var(--rose);margin-top:105%}
+.count{font-size:15px;color:var(--mut)}.count b{color:var(--rose)}
+.pay{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:28px;align-items:center}
+.qr{background:#fff;border-radius:16px;padding:14px;position:relative}
+.qr svg{display:block;width:100%;height:auto}
+.qr .tag{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#1a1322;color:var(--moon);font:700 11px Manrope;padding:5px 8px;border-radius:6px;white-space:nowrap}
+.amt{font:700 44px "Cormorant Garamond",serif;color:var(--moon);white-space:nowrap}
+.status{display:flex;align-items:center;gap:10px;color:var(--mut);margin:10px 0 18px}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--rose);animation:p 1.4s infinite}
+@keyframes p{50%{opacity:.25}}
+.banks{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.banks span{font-size:13px;border:1px solid var(--line);border-radius:8px;padding:6px 10px;color:var(--mut)}
+.demo{font-size:13px;color:var(--mut);border-top:1px dashed var(--line);padding-top:14px;margin-top:6px}
+.q{font:italic 600 22px "Cormorant Garamond",serif;color:var(--moon);margin:0 0 24px}
+.spread{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:28px}
+.face{perspective:900px}
+.inner{position:relative;aspect-ratio:2/3;transition:transform .9s;transform-style:preserve-3d}
+.face.open .inner{transform:rotateY(180deg)}
+.side{position:absolute;inset:0;border-radius:14px;backface-visibility:hidden;border:1px solid #5a4a6e}
+.back{background:radial-gradient(circle at 50% 42%,var(--moon) 0 13%,transparent 14%),radial-gradient(circle at 58% 38%,#2b2140 0 13%,transparent 14%),repeating-linear-gradient(45deg,#2a2038 0 8px,#241b31 8px 16px)}
+.front{transform:rotateY(180deg);background:var(--moon);color:#1a1322;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:10px;gap:4px}
+.front .no{font:600 clamp(34px,7vw,58px) "Cormorant Garamond",serif;line-height:1}
+.front .nm{font:700 clamp(16px,2.6vw,22px) "Cormorant Garamond",serif}
+.front .kw{font-size:12px;color:#6a5a7a}
+.pos{font-size:13px;color:var(--rose);text-align:center;margin-top:10px;font-weight:700}
+.lines{display:grid;gap:14px;margin:0 0 24px}
+.lines div{border-left:2px solid var(--line);padding-left:14px}
+.lines h3{font-size:22px;color:var(--moon)}
+.lines p{margin:4px 0 0;color:var(--ink)}
+.verdict{background:var(--sf2);border-radius:16px;padding:20px;margin-bottom:20px}
+.verdict h3{font-size:28px;color:var(--rose);margin-bottom:6px}
+.path{font-size:15px;color:var(--mut)}
+.hide{display:none}
+footer{color:var(--mut);font-size:13px;text-align:center}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}.scene{order:-1;max-width:440px;margin:0 auto}.deck{grid-template-columns:repeat(6,minmax(0,1fr))}.pay{grid-template-columns:minmax(0,1fr)}.qr{max-width:240px;margin:0 auto}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<header class="band">
+  <div class="hero">
+    <div>
+      <h1>Сарны хүч мэргэ</h1>
+      <p>Шөнө дунд сэтгэлд эргэлдэх тэр асуултаа бичээд, Ленорманд хөзрөөс гурвыг сонго. Хариулт чинь хоёр минутад нээгдэнэ.</p>
+      <div class="row" style="justify-content:flex-start;gap:20px">
+        <button class="btn" id="start">Асуултаа асуух</button>
+        <span class="price">Нэг уншлага <b>5,000₮</b></span>
+      </div>
+    </div>
+    <div class="scene" aria-hidden="true">
+      <svg viewBox="0 0 440 340">
+        <defs>
+          <radialGradient id="mg" cx="40%" cy="38%"><stop offset="0" stop-color="#fffaf0"/><stop offset=".7" stop-color="#ebe3cf"/><stop offset="1" stop-color="#c9bfa8"/></radialGradient>
+          <radialGradient id="halo"><stop offset=".55" stop-color="#ebe3cf" stop-opacity=".22"/><stop offset="1" stop-color="#ebe3cf" stop-opacity="0"/></radialGradient>
+          <g id="cb"><rect width="92" height="138" rx="10" fill="#2a2038" stroke="#ebe3cf" stroke-opacity=".5"/><rect x="8" y="8" width="76" height="122" rx="6" fill="none" stroke="#ebe3cf" stroke-opacity=".25"/><circle cx="46" cy="62" r="16" fill="#ebe3cf"/><circle cx="53" cy="57" r="15" fill="#2a2038"/></g>
+        </defs>
+        <circle cx="220" cy="130" r="150" fill="url(#halo)"/>
+        <circle cx="220" cy="130" r="98" fill="url(#mg)"/>
+        <circle cx="190" cy="105" r="14" fill="#d8cfb8" opacity=".6"/><circle cx="250" cy="150" r="20" fill="#d8cfb8" opacity=".5"/><circle cx="235" cy="92" r="7" fill="#d8cfb8" opacity=".6"/><circle cx="185" cy="165" r="9" fill="#d8cfb8" opacity=".5"/>
+        <g fill="#ebe3cf"><circle cx="40" cy="40" r="1.6"/><circle cx="400" cy="60" r="1.4"/><circle cx="370" cy="20" r="1"/><circle cx="70" cy="120" r="1"/><circle cx="410" cy="170" r="1.2"/><circle cx="20" cy="200" r="1.3"/></g>
+        <ellipse cx="220" cy="318" rx="170" ry="14" fill="#000" opacity=".35"/>
+        <use href="#cb" transform="translate(96 178) rotate(-14 46 69)"/>
+        <use href="#cb" transform="translate(174 166)"/>
+        <use href="#cb" transform="translate(252 178) rotate(14 46 69)"/>
+      </svg>
+    </div>
+  </div>
+</header>
+
+<main class="band" id="flow">
+  <div class="wrap">
+    <ol class="steps" id="steps"><li>Асуулт</li><li>Карт сонгох</li><li>QR төлбөр</li><li>Уншлага</li></ol>
+
+    <section class="panel" id="s0">
+      <h2>Юу мэдэхийг хүсэж байна?</h2>
+      <p class="sub">Нэг асуултад төвлөр. "Бүтэх үү?", "Яах вэ?" гэх мэт тодорхой асуулт хамгийн сайн хариулт авдаг.</p>
+      <div class="chips" id="chips"></div>
+      <textarea id="qIn" maxlength="200" placeholder="Жишээ нь: Шинэ ажилд орох хүсэлт маань бүтэх болов уу?"></textarea>
+      <p class="hint"><span id="qLen">0</span>/200 тэмдэгт</p>
+      <button class="btn" id="toCards" disabled>Карт сонгох</button>
+    </section>
+
+    <section class="panel hide" id="s1">
+      <h2>Гурван карт сонго</h2>
+      <p class="sub">Амьсгаагаа тайвшруулж, асуултаа бодоод зөн совиндоо итгэ. Дарсан дарааллаар нь: эхлэл, нөлөө, үр дүн.</p>
+      <div class="deck" id="deck"></div>
+      <div class="row">
+        <span class="count">Сонгосон: <b id="cnt">0</b>/3</span>
+        <div class="row" style="gap:10px"><button class="btn ghost" id="reset">Дахин холих</button><button class="btn" id="toPay" disabled>Төлбөр төлөх</button></div>
+      </div>
+    </section>
+
+    <section class="panel hide" id="s2">
+      <h2>QR кодоор төлөх</h2>
+      <p class="sub">Банкны аппаа нээгээд QR уншуул. Төлбөр орсон даруйд уншлага чинь автоматаар нээгдэнэ.</p>
+      <div class="pay">
+        <div class="qr"><div id="qr"></div><span class="tag">ТУРШИЛТЫН QR</span></div>
+        <div>
+          <div class="amt">5,000₮</div>
+          <div class="status"><span class="dot"></span><span id="stat">Төлбөр хүлээж байна · <span id="timer">10:00</span></span></div>
+          <div class="banks"><span>Хаан банк</span><span>Голомт</span><span>ТДБ</span><span>Хас банк</span><span>Төрийн банк</span><span>QPay</span></div>
+          <div class="demo">Энэ бол туршилтын хувилбар. QPay гэрээ хийгдсэний дараа жинхэнэ QR энд гарна.<br><br>
+            <button class="btn ghost" id="fakePaid">Төлсөн гэж үзэх (туршилт)</button></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel hide" id="s3">
+      <h2>Таны уншлага</h2>
+      <p class="q" id="qOut"></p>
+      <div class="spread" id="spread"></div>
+      <div class="verdict hide" id="verdict"><h3 id="vT"></h3><p id="vP" style="margin:0 0 10px"></p><div class="path" id="path"></div></div>
+      <div class="lines hide" id="lines"></div>
+      <button class="btn ghost" id="again">Шинэ асуулт асуух</button>
+    </section>
+  </div>
+</main>
+
+<footer class="band">Сарны хүч мэргэ · Уншлага нь өөрийгөө эргэцүүлэх, зугаа цэнгэлийн зорилготой. Эрүүл мэнд, хууль, санхүүгийн чухал шийдвэрийг мэргэжлийн хүнтэй зөвлөж гаргаарай.</footer>
+
+<script>
+{
+// ===== ТОХИРГОО =====
+const PRICE = 5000;
+const DEMO = true; // QPay холбогдсоны дараа false болгоно
+/* ЖИНХЭНЭ QPAY ХОЛБОЛТ (сервер тал):
+   1) POST /api/invoice  -> сервер QPay /v2/invoice руу нэхэмжлэх үүсгэж {invoice_id, qr_image} буцаана
+   2) QPay төлбөр ормогц таны callback_url руу мэдэгдэнэ
+   3) GET /api/status?id=invoice_id -> {paid:true} болмогц уншлагыг нээнэ
+   QPay нэр, нууц үгийг ЭНЭ ФАЙЛД БИШ, заавал сервер дээр хадгална. */
+
+const C = [
+["Морьтон","Мэдээ",1,"Шинэ мэдээ, хурдан хөдөлгөөн ойртож байна. Удахгүй хэн нэгэн эсвэл ямар нэг мэдээ ирнэ."],
+["Хошоонгор","Аз",1,"Богино хугацааны аз, гэнэтийн боломж. Боломж ирэхэд нь шууд барьж ав."],
+["Усан онгоц","Аялал",1,"Өөрчлөлт, холын зүйл, урагшлах хөдөлгөөн. Шинэ эрэг рүү хөвж байна."],
+["Байшин","Гэр",1,"Тогтвортой суурь, гэр бүл, аюулгүй байдал. Ойр дотны хүмүүс чинь түшиг болно."],
+["Мод","Өсөлт",0,"Удаан боловч бат өсөлт. Яаралгүй, тэвчээртэй байх нь чухал."],
+["Үүл","Будилаан",-1,"Одоохондоо бүх зүйл бүрхэг байна. Яаран шийдэхгүй, тодорхой болтол хүлээ."],
+["Могой","Заль",-1,"Ээдрээтэй, тойруу зам. Хүмүүсийн далд санааг анзаарч, болгоомжтой бай."],
+["Авс","Төгсгөл",-1,"Нэг үе дуусаж байна. Хуучнаа тавьж явуулбал шинэ зүйлд орон зай гарна."],
+["Цэцгийн баглаа","Баяр",1,"Баяр баясгалан, талархал, сайхан урилга. Хүмүүс таныг үнэлж байна."],
+["Хадуур","Огцом өөрчлөлт",-1,"Гэнэтийн, хурц өөрчлөлт. Огцом шийдвэр гаргахаасаа өмнө дахин бод."],
+["Ташуур","Маргаан",-1,"Давтагдах маргаан, хурцадмал байдал. Тайван ярилцах нь гарц."],
+["Шувууд","Яриа",0,"Яриа хөөрөө, бага зэрэг түгшүүр. Санаа зовсон зүйлээ ярилцаж шийд."],
+["Хүүхэд","Шинэ эхлэл",1,"Шинэ эхлэл, жижиг боловч цэвэр алхам. Эхний алхмаа хийх цаг."],
+["Үнэг","Сэрэмж",-1,"Бүх зүйл харагдаж буй шиг биш. Өөрийн ашиг сонирхлоо ухаалгаар хамгаал."],
+["Баавгай","Хүч",1,"Хүч чадал, санхүү, хүчирхэг дэмжигч. Таны ард түшиг бий."],
+["Од","Найдвар",1,"Найдвар, зорилго тодорхой болно. Мөрөөдөл чинь зөв зүг рүү чиглэж байна."],
+["Өрөвтас","Шинэчлэл",1,"Эерэг өөрчлөлт, шинэчлэл. Амьдрал чинь шинэ шатанд гарч байна."],
+["Нохой","Үнэнч байдал",1,"Үнэнч найз, итгэж болох хүн. Тусламж хүсэхээс бүү ай."],
+["Цамхаг","Байгууллага",0,"Албан ёсны зүйл, байгууллага эсвэл ганцаараа зогсох мөч. Хил хязгаараа тогтоо."],
+["Цэцэрлэг","Олон нийт",1,"Олон нийт, арга хэмжээ, шинэ танил. Хүмүүстэй холбогдох нь хаалга нээнэ."],
+["Уул","Саад",-1,"Саад, удаашрал. Тууштай, тэвчээртэй байвал давж гарна."],
+["Зам","Сонголт",0,"Сонголтын уулзвар. Олон зам нээлттэй, зүрхээ сонсоод нэгийг сонго."],
+["Хулгана","Алдагдал",-1,"Аажмаар элэгдэх, санаа зовнил. Жижиг асуудлыг томрохоос нь өмнө шийд."],
+["Зүрх","Хайр",1,"Хайр, халуун дулаан сэтгэл. Чин сэтгэлээсээ хүссэн зүйл чинь ойр байна."],
+["Бөгж","Амлалт",1,"Амлалт, гэрээ, бат холбоо. Тохиролцоо амжилттай болно."],
+["Ном","Нууц",0,"Нууц, суралцах зүйл. Хариулт одоохондоо далд, удахгүй илэрнэ."],
+["Захидал","Захидал",0,"Бичгээр ирэх мэдээ, баримт бичиг. Мессеж, бичиг баримтаа анхааралтай шалга."],
+["Эрэгтэй","Эр хүн",0,"Таны амьдрал дахь чухал эрэгтэй хүн, эсвэл эр зориг, шийдэмгий байдал."],
+["Эмэгтэй","Эм хүн",0,"Таны амьдрал дахь чухал эмэгтэй хүн, эсвэл зөн совин, зөөлөн хүч."],
+["Сараана","Амар амгалан",1,"Амар тайван, туршлагатай ухаан. Тайван байх нь хамгийн зөв шийдэл."],
+["Нар","Амжилт",1,"Амжилт, эрч хүч. Бүх зүйл гэрэлтэж, таны талд эргэж байна."],
+["Сар","Зөн совин",1,"Хүлээн зөвшөөрөл, мэдрэмж, зөн совин. Дотоод дуу хоолойгоо сонс."],
+["Түлхүүр","Шийдэл",1,"Шийдэл олдоно. Хаалттай байсан хаалга нээгдэх гэж байна."],
+["Загас","Элбэг байдал",1,"Санхүүгийн урсгал, элбэг дэлбэг байдал. Хөдөлмөр чинь үр шимээ өгнө."],
+["Зангуу","Тогтвортой байдал",1,"Тогтвортой, урт хугацааны бат суурь. Тууштай байвал хүсэлдээ хүрнэ."],
+["Загалмай","Сорилт",-1,"Ачаа, сорилт, хувь заяаны сургамж. Энэ үе таныг хүчирхэг болгоно."]
+];
+const POS = ["Эхлэл · одоогийн нөхцөл","Гол нөлөө","Үр дүн"];
+const IDEAS = ["Бүтэх болов уу?","Тэр намайг яаж боддог вэ?","Ажлын тал дээр юу хүлээж байна?","Энэ шийдвэр зөв үү?"];
+
+const $ = id => document.getElementById(id);
+let order = [], picks = [], tick = null;
+
+const show = n => {
+  ["s0","s1","s2","s3"].forEach((s,i)=>$(s).classList.toggle("hide",i!==n));
+  [...$("steps").children].forEach((li,i)=>li.className = i<n?"done":i===n?"on":"");
+};
+const go = n => { show(n); $("flow").scrollIntoView({behavior:"smooth"}); };
+
+$("chips").innerHTML = IDEAS.map(t=>`<button type="button">${t}</button>`).join("");
+$("chips").addEventListener("click",e=>{ if(e.target.tagName==="BUTTON"){ $("qIn").value=e.target.textContent; upd(); }});
+const upd = () => { const v=$("qIn").value; $("qLen").textContent=v.length; $("toCards").disabled=v.trim().length<3; };
+$("qIn").addEventListener("input",upd);
+try{ const d=sessionStorage.getItem("shq"); if(d){$("qIn").value=d; upd();} }catch(e){}
+
+const shuffle = () => {
+  order = [...Array(36).keys()];
+  for(let i=35;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [order[i],order[j]]=[order[j],order[i]]; }
+  picks = [];
+  $("deck").innerHTML = order.map((_,i)=>`<button class="card" data-i="${i}" aria-label="Карт ${i+1}"></button>`).join("");
+  $("cnt").textContent = 0; $("toPay").disabled = true;
+};
+$("deck").addEventListener("click",e=>{
+  const b = e.target.closest(".card"); if(!b) return;
+  const i = +b.dataset.i, k = picks.indexOf(i);
+  if(k>-1) picks.splice(k,1); else if(picks.length<3) picks.push(i);
+  [...$("deck").children].forEach(c=>{ const p=picks.indexOf(+c.dataset.i); c.classList.toggle("sel",p>-1); c.dataset.n = p>-1 ? p+1 : ""; });
+  $("cnt").textContent = picks.length; $("toPay").disabled = picks.length!==3;
+});
+
+$("start").onclick = () => go(0);
+$("toCards").onclick = () => { try{sessionStorage.setItem("shq",$("qIn").value)}catch(e){} shuffle(); go(1); };
+$("reset").onclick = shuffle;
+
+// Туршилтын QR зураг (уншигдахгүй, зөвхөн харагдах байдал)
+const fakeQR = () => {
+  const n=25, s=[]; let seed=Date.now()%9973;
+  const r=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  const fin=(x,y)=>`<rect x="${x}" y="${y}" width="7" height="7" fill="#000"/><rect x="${x+1}" y="${y+1}" width="5" height="5" fill="#fff"/><rect x="${x+2}" y="${y+2}" width="3" height="3" fill="#000"/>`;
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+    const f=(x<8&&y<8)||(x>16&&y<8)||(x<8&&y>16);
+    if(!f && r()>.5) s.push(`<rect x="${x}" y="${y}" width="1" height="1"/>`);
+  }
+  return `<svg viewBox="0 0 25 25" shape-rendering="crispEdges">${s.join("")}${fin(0,0)}${fin(18,0)}${fin(0,18)}</svg>`;
+};
+
+const startPay = async () => {
+  if(DEMO){ $("qr").innerHTML = fakeQR(); }
+  else {
+    // const r = await fetch("/api/invoice",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({amount:PRICE})});
+    // const inv = await r.json(); $("qr").innerHTML = `<img src="data:image/png;base64,${inv.qr_image}" alt="QPay QR" style="width:100%">`;
+    // poll: setInterval(async()=>{ const s=await (await fetch("/api/status?id="+inv.invoice_id)).json(); if(s.paid) paid(); },3000);
+  }
+  let left = 600; clearInterval(tick);
+  tick = setInterval(()=>{
+    left--; $("timer").textContent = `${Math.floor(left/60)}:${String(left%60).padStart(2,"0")}`;
+    if(left<=0){ clearInterval(tick); $("stat").textContent="Хугацаа дууслаа. Дахин оролдоно уу."; }
+  },1000);
+};
+$("toPay").onclick = () => { go(2); startPay(); };
+
+const paid = () => {
+  clearInterval(tick);
+  const cards = picks.map(i=>C[order[i]]), ids = picks.map(i=>order[i]+1);
+  $("qOut").textContent = "“" + $("qIn").value.trim() + "”";
+  $("spread").innerHTML = cards.map((c,k)=>`<div><div class="face"><div class="inner"><div class="side back"></div><div class="side front"><span class="no">${ids[k]}</span><span class="nm">${c[0]}</span><span class="kw">${c[1]}</span></div></div></div><div class="pos">${POS[k]}</div></div>`).join("");
+  const sc = cards[0][2] + cards[1][2] + cards[2][2]*2;
+  const v = sc>=2 ? ["Тийм тал руу хандаж байна","Картууд таны талд байна. Итгэлтэй алхам хий, боломжоо бүү алд."]
+        : sc>=0 ? ["Боломжтой, гэхдээ хүчин чармайлт хэрэгтэй","Үр дүн таны алхмаас шалтгаална. Дунд картын анхааруулгыг санаарай."]
+        : ["Одоохондоо түр хүлээ","Цаг нь болоогүй байж магадгүй. Яарахгүй, нөхцөлөө сайжруулаад дахин хар."];
+  $("vT").textContent = v[0]; $("vP").textContent = v[1];
+  $("path").textContent = cards.map((c,k)=>`${["Эхлэл","Нөлөө","Үр дүн"][k]}: ${c[1]}`).join("  →  ");
+  $("lines").innerHTML = cards.map((c,k)=>`<div><h3>${POS[k]} — ${c[0]}</h3><p>${c[3]}</p></div>`).join("");
+  $("verdict").classList.add("hide"); $("lines").classList.add("hide");
+  go(3);
+  [...document.querySelectorAll(".face")].forEach((f,k)=>setTimeout(()=>f.classList.add("open"),500+k*700));
+  setTimeout(()=>{ $("verdict").classList.remove("hide"); $("lines").classList.remove("hide"); },500+3*700);
+};
+$("fakePaid").onclick = paid;
+$("again").onclick = () => { $("qIn").value=""; upd(); try{sessionStorage.removeItem("shq")}catch(e){} go(0); };
+
+show(0);
+}
+</script>
+</body>
+</html>
